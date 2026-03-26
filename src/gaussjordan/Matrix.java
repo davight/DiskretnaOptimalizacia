@@ -21,7 +21,7 @@ public class Matrix {
             int pocStl = citac.nextInt();
             Matrix mat = new Matrix(pocRia, pocStl);
             for (int i = 0; i < pocRia; i++) {
-                for (int j = 0; j < pocStl; j++) {
+                for (int j = 0; j < pocStl + 1; j++) {
                     mat.pole[i][j] = citac.nextDouble();
                 }
             }
@@ -33,8 +33,8 @@ public class Matrix {
 
     private Matrix(int pocRia, int pocStl) {
         this.pocRia = pocRia;
-        this.pocStl = pocStl;
-        pole = new double[pocRia][pocStl];
+        this.pocStl = pocStl + 1;
+        pole = new double[pocRia][pocStl + 1];
         baza = new int[pocRia];
     }
 
@@ -59,7 +59,75 @@ public class Matrix {
     }
 
     public void gaussJordan() {
-        throw new NotYetImplemented();
+        for (int rIndex = 0; rIndex < pocRia; rIndex++) {
+            double[] riadok =  pole[rIndex];
+            int pivotIndex = najdiPivot(riadok, pocStl - 1);
+
+            if (pivotIndex == -1) { // Tento riadok nema pivot, teda davame baza[i] = -1
+                baza[rIndex] = -1;
+                if (!jeNula(riadok[pocStl - 1])) {
+                    System.out.println("Tato matica nema riesenie");
+                    return;
+                }
+                continue;
+            }
+
+            baza[rIndex] = pivotIndex;
+            double pivot = riadok[pivotIndex];
+            vydel(riadok, pivot, pocStl);
+
+            for (int rIndex2 = 0; rIndex2 < pocRia; rIndex2++) {
+                if (rIndex2 == rIndex) {
+                    continue;
+                }
+
+                double[] upravujuciRiadok = pole[rIndex2];
+                double p = upravujuciRiadok[pivotIndex];
+
+                if (jeNula(p)) { // uz je 0
+                    continue;
+                }
+
+                double[] copy = riadok.clone();
+                vynasob(copy, -p, pocStl);
+                pripocitaj(upravujuciRiadok, copy, pocStl);
+                pole[rIndex2] = upravujuciRiadok;
+            }
+        }
+    }
+
+    private boolean jeNula(double val) {
+        return Math.abs(val) < 0.001;
+    }
+
+    private int najdiPivot(double[] vec, int velkost) {
+        for (int i = 0; i < velkost; i++) {
+            if (vec[i] != 0) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private double[] vydel(double[] vec, double delitel, int velkost) {
+        for (int i = 0; i < velkost; i++) {
+            vec[i] /= delitel;
+        }
+        return vec;
+    }
+
+    private double[] vynasob(double[] vec, double nasobok, int velkost) {
+        for (int i = 0; i < velkost; i++) {
+            vec[i] *= nasobok;
+        }
+        return vec;
+    }
+
+    private double[] pripocitaj(double[] vec, double[] plus, int velkost) {
+        for (int i = 0; i < velkost; i++) {
+            vec[i] += plus[i];
+        }
+        return vec;
     }
 
     public int pocetNenulovych(int indexRiadku) {
@@ -74,6 +142,29 @@ public class Matrix {
     }
 
     public void vyhodnotRiesenie() {
-        throw new NotYetImplemented();
+        int hodnost = 0;
+        for (int i = 0; i < pocRia; i++) {
+            if (baza[i] != -1) {
+                hodnost++;
+            }
+        }
+        int hodnostRozsirenej = hodnost;
+        for (int i = 0; i < pocRia; i++) {
+            if (baza[i] == -1 && !jeNula(pole[i][pocStl - 1])) {
+                hodnostRozsirenej++;
+                break;
+            }
+        }
+        int premenne = pocStl - 1;
+        System.out.println("h(A): " + hodnost);
+        System.out.println("h(A|b): " +  hodnostRozsirenej);
+        System.out.println("n: " + premenne);
+        if (hodnost < hodnostRozsirenej) {
+            System.out.println("Sustava nema riesenie");
+        } else if (hodnost == premenne) {
+            System.out.println("Sustava ma prave jedno riesenie");
+        } else {
+            System.out.println("Sustava ma nekonecno rieseni");
+        }
     }
 }

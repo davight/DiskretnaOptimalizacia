@@ -9,7 +9,7 @@ public class GaussJordan {
     public static void main(String[] args) {
         System.out.println("--> Gauss-Jordanova metoda:");
 
-        Matrix matrix = MatrixLoader.loadFromFile(PATH, args, "Priklad1.txt", Matrix::loadFromFile);
+        Matrix matrix = MatrixLoader.loadFromFile(PATH, args, "PraveJedno.txt", Matrix::loadFromFile);
 
         System.out.println("Matica po nacitani:");
         matrix.print();
