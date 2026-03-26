@@ -1,0 +1,1 @@
+Mozne riesenie jednotlivych uloh najdete v [mozne_riesenie](https://github.com/davight/DiskretnaOptimalizacia/tree/mozne_riesenie) branch.
