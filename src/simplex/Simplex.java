@@ -13,5 +13,7 @@ public class Simplex {
 
         System.out.println("Matica po nacitani:");
         matrix.print();
+
+        matrix.simplexovaMetoda();
     }
 }

@@ -36,7 +36,7 @@ public class Matrix {
             mat.a[0][0] = 1;    //nastavenie hodnoty v pomocnom riadku v stlpci x0
             mat.B[0] = 0;       //nastavenie bazy v pomocnom riadku
 
-            for (int i = 1; i < m + 1; i++) {     //pre vsetky riadky nacita bazu
+            for (int i = 1; i < m + 1; i++) { // pre vsetky riadky nacita bazu
                 mat.B[i] = citac.nextInt();
             }
             return Optional.of(mat);
@@ -82,19 +82,21 @@ public class Matrix {
             out.printf("%8.2f", a[i][n+1]);
             out.print(" | ");
         }
-        out.println();
+        out.println("\n");
     }
 
     public void simplexovaMetoda() {
-        while (!nemaOpt) {
-            nemaOpt = stlpcovePravidlo();
-            if (!nemaOpt) {
-                nemaRies = riadkovePravidlo();
-                if (!nemaRies) {
-                    pivotovaTransformacia();
-                }
-                print();
+        while (true) {
+            if (stlpcovePravidlo()) {
+                nemaOpt = true;
+                break; // optimum
             }
+            if (riadkovePravidlo()) {
+                nemaRies = true;
+                break; // neohranicene
+            }
+            pivotovaTransformacia();
+            print();
         }
         if (nemaRies) {
             System.out.println("Uloha nema riesenie z dovodu neohranicenosti!");
@@ -105,17 +107,59 @@ public class Matrix {
      * @return {@code True} ak sa nenasiel pivotovy stlpec
      */
     public boolean stlpcovePravidlo() {
-        throw new NotYetImplemented();
+        s = -1;
+        double max = 0;
+
+        for (int j = 1; j <= n; j++) {
+            if (a[0][j] > max) {
+                max = a[0][j];
+                s = j;
+            }
+        }
+
+        // nenasiel sa kladny koeficient
+        return s == -1;
     }
 
     /**
      * @return {@code True} ak sa nenasiel pivotovy riadok
      */
     public boolean riadkovePravidlo() {
-        throw new NotYetImplemented();
+        r = -1;
+        double min = Double.POSITIVE_INFINITY;
+
+        for (int i = 1; i <= m; i++) {
+            if (a[i][s] > 0) {
+                double ratio = a[i][n + 1] / a[i][s];
+
+                if (ratio < min) {
+                    min = ratio;
+                    r = i;
+                }
+            }
+        }
+
+        // nenasiel sa vhodny riadok
+        return r == -1;
     }
 
     public void pivotovaTransformacia() {
-        throw new NotYetImplemented();
+        double pivot = a[r][s];
+
+        for (int j = 0; j <= n + 1; j++) {
+            a[r][j] /= pivot;
+        }
+
+        for (int i = 0; i <= m; i++) {
+            if (i != r) {
+                double factor = a[i][s];
+
+                for (int j = 0; j <= n + 1; j++) {
+                    a[i][j] -= factor * a[r][j];
+                }
+            }
+        }
+
+        B[r] = s;
     }
 }
